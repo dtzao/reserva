@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Lucro e Cofrinho</title>
+    <!-- Carregando Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter para leitura clara e moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ícones Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Remove setas padrão dos inputs numéricos para visual mais limpo */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        body { transition: background-color .2s ease, color .2s ease; }
+        body.dark-mode { background:#0b1220 !important; color:#e2e8f0 !important; }
+        body.dark-mode .bg-white { background:#111c2e !important; border-color:#29364a !important; }
+        body.dark-mode .bg-slate-50, body.dark-mode .bg-slate-100 { background:#1b293d !important; }
+        body.dark-mode .text-slate-800, body.dark-mode .text-slate-900, body.dark-mode .text-slate-700 { color:#e2e8f0 !important; }
+        body.dark-mode .text-slate-600, body.dark-mode .text-slate-500, body.dark-mode .text-slate-400 { color:#a8b6ca !important; }
+        body.dark-mode .border-slate-100, body.dark-mode .border-slate-200, body.dark-mode .border-slate-300 { border-color:#334155 !important; }
+        body.dark-mode input { background:#0f1a2b !important; color:#f8fafc !important; border-color:#475569 !important; }
+        body.dark-mode .bg-amber-50 { background:#382d16 !important; border-color:#72551c !important; }
+        body.dark-mode .bg-sky-50 { background:#122f45 !important; border-color:#24506b !important; }
+        body.dark-mode .bg-rose-50 { background:#3b1d2a !important; border-color:#713044 !important; }
+        body.dark-mode .hover\\:bg-slate-50:hover { background:#24344b !important; }
+        body.dark-mode .divide-slate-100 > * + * { border-color:#334155 !important; }
+        .theme-toggle { border:1px solid #475569; border-radius:12px; padding:9px 12px; font-size:12px; font-weight:700; }
+        .field-locked { cursor:pointer; background:#f1f5f9 !important; }
+        body.dark-mode .field-locked { background:#263449 !important; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen pb-12">
+
+    <!-- Cabeçalho -->
+    <header class="bg-slate-900 text-white py-5 px-4 shadow-md">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500/20 p-2.5 rounded-xl border border-emerald-500/30 text-emerald-400">
+                    <i data-lucide="calculator" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">Controle de Vendas & Cofrinho</h1>
+                    <p class="text-xs sm:text-sm text-slate-400">Calcule seu lucro real e separe sua reserva na hora</p>
+                </div>
+            </div>
+            <button type="button" id="themeToggle" class="theme-toggle flex items-center gap-2" onclick="alternarTema()" aria-label="Alternar modo noturno">
+                <i data-lucide="moon" class="w-4 h-4"></i><span>Modo noturno</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-4xl mx-auto px-4 mt-6 space-y-6">
+
+        <!-- Seção 1: Atalhos Rápidos & Nova Calculadora de Soma por Inserção -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-5">
+            <div>
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Atalhos Rápidos de Venda</h2>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button type="button" onclick="aplicarAtalho(1, 22)" class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 transition-all text-left group active:scale-95">
+                        <span class="text-xs font-medium text-slate-500 group-hover:text-emerald-700">1 unidade</span>
+                        <span class="text-base font-bold text-slate-800 group-hover:text-emerald-900">R$ 22,00</span>
+                    </button>
+                    <button type="button" onclick="aplicarAtalho(1, 20)" class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 transition-all text-left group active:scale-95">
+                        <span class="text-xs font-medium text-slate-500 group-hover:text-emerald-700">1 unidade</span>
+                        <span class="text-base font-bold text-slate-800 group-hover:text-emerald-900">R$ 20,00</span>
+                    </button>
+                    <button type="button" onclick="aplicarAtalho(1, 18)" class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 transition-all text-left group active:scale-95">
+                        <span class="text-xs font-medium text-slate-500 group-hover:text-emerald-700">1 unidade</span>
+                        <span class="text-base font-bold text-slate-800 group-hover:text-emerald-900">R$ 18,00</span>
+                    </button>
+                    <button type="button" onclick="aplicarAtalho(3, 60)" class="preset-btn flex flex-col items-start p-3 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 hover:border-indigo-300 transition-all text-left group active:scale-95">
+                        <span class="text-xs font-medium text-indigo-600">Combo 3 un.</span>
+                        <span class="text-base font-bold text-indigo-950">R$ 60,00</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nova Calculadora com Adição de Valores e Botão Implantar -->
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <label for="valorInserir" class="block text-sm font-bold text-emerald-900">Calculadora de Soma (Insira os valores um a um)</label>
+                    <span id="qtdItensCalculadora" class="text-xs font-semibold bg-emerald-200 text-emerald-900 px-2.5 py-0.5 rounded-full">0 itens somados</span>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">R$</span>
+                        <input id="valorInserir" type="number" step="0.01" min="0" placeholder="Ex.: 22.00"
+                            class="w-full h-12 pl-10 pr-4 rounded-xl border border-emerald-300 bg-white text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            onkeydown="if(event.key === 'Enter') adicionarValorCalculadora()">
+                    </div>
+                    <button type="button" onclick="adicionarValorCalculadora()" class="h-12 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition active:scale-95 shadow-sm">
+                        Adicionar Valor
+                    </button>
+                    <button type="button" onclick="limparCalculadora()" class="h-12 px-4 rounded-xl bg-white border border-emerald-300 text-emerald-800 font-semibold hover:bg-emerald-100 transition">
+                        Zerar
+                    </button>
+                </div>
+
+                <!-- Lista dos valores adicionados na calculadora -->
+                <div id="listaValoresContainer" class="hidden max-h-32 overflow-y-auto bg-white/80 rounded-xl p-2.5 border border-emerald-200 text-xs space-y-1">
+                    <!-- Itens inseridos aparecem aqui -->
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-emerald-200/60">
+                    <p class="text-base font-bold text-emerald-950">
+                        Soma Acumulada: <span id="somaTotalCalculadora" class="text-emerald-700 text-lg">R$ 0,00</span>
+                    </p>
+                    <button type="button" onclick="implantarSoma()" id="btnImplantar" disabled class="w-full sm:w-auto opacity-50 cursor-not-allowed bg-emerald-900 hover:bg-emerald-950 text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                        <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+                        Implantar na Venda
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grade Principal: Inputs à Esquerda/Topo e Resultados à Direita/Abaixo -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Coluna de Entradas (Editáveis) -->
+            <section class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5 h-fit">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-500"></i>
+                        Dados da Venda
+                    </h2>
+                    <button type="button" onclick="resetarPadrao()" class="text-xs font-medium text-slate-500 hover:text-slate-800 underline">
+                        Restaurar padrão
+                    </button>
+                </div>
+
+                <!-- Quantidade Vendida -->
+                <div>
+                    <label for="quantidade" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Quantidade de Produtos
+                    </label>
+                    <div class="flex items-center">
+                        <button type="button" onclick="alterarQuantidade(-1)" class="w-12 h-12 rounded-l-xl bg-slate-100 hover:bg-slate-200 border border-r-0 border-slate-300 flex items-center justify-center text-slate-700 font-bold text-lg active:bg-slate-300 transition">
+                            -
+                        </button>
+                        <input type="number" id="quantidade" value="1" min="1" step="1" oninput="calcular()" class="w-full h-12 text-center font-bold text-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white">
+                        <button type="button" onclick="alterarQuantidade(1)" class="w-12 h-12 rounded-r-xl bg-slate-100 hover:bg-slate-200 border border-l-0 border-slate-300 flex items-center justify-center text-slate-700 font-bold text-lg active:bg-slate-300 transition">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Valor Total da Venda -->
+                <div>
+                    <label for="valorVenda" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Valor Total da Venda (R$)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">R$</span>
+                        <input type="number" id="valorVenda" value="22.00" min="0" step="0.01" oninput="calcular()" class="w-full h-12 pl-10 pr-4 rounded-xl border border-slate-300 font-bold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                    <p id="precoUnitarioInfo" class="text-xs text-slate-500 mt-1">Saiu a R$ 22,00 por unidade</p>
+                </div>
+
+                <!-- Custo Unitário do Produto -->
+                <div>
+                    <label for="custoUnitario" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Quanto você paga em cada (Custo)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">R$</span>
+                        <input type="number" id="custoUnitario" value="9.00" min="0" step="0.01" readonly
+                            onclick="autorizarEdicaoCusto()" onkeydown="bloquearEdicaoCusto(event)" onblur="finalizarEdicaoCusto()"
+                            class="field-locked w-full h-12 pl-10 pr-4 rounded-xl border border-slate-300 font-semibold text-base text-slate-700 bg-slate-50 focus:outline-none"
+                            title="Clique para solicitar autorização de edição">
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Campo protegido. Clique no valor para confirmar antes de editar.</p>
+                </div>
+
+                <!-- Porcentagem do Cofrinho -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="porcentagemCofrinho" class="text-sm font-semibold text-slate-700">
+                            Guardar no Cofrinho (%)
+                        </label>
+                        <span class="text-xs font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Sobre o lucro</span>
+                    </div>
+                    <div class="relative">
+                        <input type="number" id="porcentagemCofrinho" value="25" min="0" max="100" step="1" oninput="calcular()" class="w-full h-12 pl-4 pr-10 rounded-xl border border-slate-300 font-semibold text-base text-slate-700 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Coluna de Resultados em Tempo Real -->
+            <section class="lg:col-span-7 space-y-4">
+
+                <!-- Alerta caso venda seja menor que o custo -->
+                <div id="alertaPrejuizo" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 flex items-start gap-3">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+                    <div class="text-sm">
+                        <p class="font-bold">Atenção: Valor de venda abaixo do custo!</p>
+                        <p class="text-rose-700 mt-0.5">O valor cobrado não cobre o custo de aquisição dos produtos.</p>
+                    </div>
+                </div>
+
+                <!-- Cartões Superiores: Faturamento e Custo -->
+                <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <!-- Faturamento Bruto -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center gap-2 text-slate-500 mb-1">
+                            <i data-lucide="banknote" class="w-4 h-4 text-slate-400"></i>
+                            <span class="text-xs font-semibold uppercase tracking-wide">Total da Venda</span>
+                        </div>
+                        <p id="resVenda" class="text-xl sm:text-2xl font-extrabold text-slate-800">R$ 22,00</p>
+                        <p class="text-xs text-slate-400 mt-1">Dinheiro que entrou</p>
+                    </div>
+
+                    <!-- Custo Total -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center gap-2 text-rose-600 mb-1">
+                            <i data-lucide="package" class="w-4 h-4"></i>
+                            <span class="text-xs font-semibold uppercase tracking-wide">Custo Produto(s)</span>
+                        </div>
+                        <p id="resCusto" class="text-xl sm:text-2xl font-extrabold text-rose-600">R$ 9,00</p>
+                        <p id="resCustoDetalhe" class="text-xs text-slate-400 mt-1">1 un. × R$ 9,00</p>
+                    </div>
+                </div>
+
+                <!-- Cartão Destaque: Lucro Líquido -->
+                <div id="cardLucro" class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="bg-white/20 p-2 rounded-lg">
+                                <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-emerald-100 uppercase tracking-wider">Seu Lucro Líquido (Ganho Real)</h3>
+                                <p class="text-xs text-emerald-200">Venda menos o custo dos produtos</p>
+                            </div>
+                        </div>
+                        <span id="resMargem" class="bg-white/20 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full">
+                            59% lucro
+                        </span>
+                    </div>
+                    <div class="mt-4 flex items-baseline justify-between">
+                        <p id="resLucro" class="text-3xl sm:text-4xl font-extrabold tracking-tight">R$ 13,00</p>
+                    </div>
+                </div>
+
+                <!-- Divisão do Lucro: Cofrinho vs Restante -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <!-- Cofrinho -->
+                    <div class="bg-amber-50 rounded-2xl p-5 border-2 border-amber-200/90 shadow-sm relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-200/70 px-2.5 py-1 rounded-lg">
+                                <i data-lucide="piggy-bank" class="w-4 h-4 text-amber-700"></i>
+                                Cofrinho (<span id="labelPctCofrinho">25</span>%)
+                            </span>
+                        </div>
+                        <p id="resCofrinho" class="text-2xl sm:text-3xl font-extrabold text-amber-900 mt-1">R$ 3,25</p>
+                        <p class="text-xs text-amber-700/90 mt-1.5 font-medium">Separar e guardar na reserva</p>
+                    </div>
+
+                    <!-- Livre -->
+                    <div class="bg-sky-50 rounded-2xl p-5 border-2 border-sky-200/90 shadow-sm relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-200/70 px-2.5 py-1 rounded-lg">
+                                <i data-lucide="wallet" class="w-4 h-4 text-sky-700"></i>
+                                Restante (<span id="labelPctRestante">75</span>%)
+                            </span>
+                        </div>
+                        <p id="resRestante" class="text-2xl sm:text-3xl font-extrabold text-sky-900 mt-1">R$ 9,75</p>
+                        <p class="text-xs text-sky-700/90 mt-1.5 font-medium">Novas compras e uso particular</p>
+                    </div>
+                </div>
+
+                <!-- Resumo Prático do que fazer com o dinheiro da venda -->
+                <div class="bg-slate-100 rounded-xl p-4 border border-slate-200 text-xs sm:text-sm text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="font-bold text-slate-800">Resumo do caixa:</span>
+                        Separe <strong id="textoCusto" class="text-rose-600">R$ 9,00</strong> para repor mercadoria, guarde <strong id="textoCofrinho" class="text-amber-700">R$ 3,25</strong> no cofrinho e use <strong id="textoRestante" class="text-sky-700">R$ 9,75</strong> livremente.
+                    </div>
+                    <button type="button" onclick="registrarVenda()" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition active:scale-95 shadow-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+                        Registrar Venda
+                    </button>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Seção 3: Histórico / Acumulado da Sessão -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <div>
+                    <h2 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="list-checks" class="w-5 h-5 text-emerald-600"></i>
+                        Resumo das Vendas Registradas Hoje
+                    </h2>
+                    <p class="text-xs text-slate-500">Clique em "Registrar Venda" acima para somar várias vendas do dia</p>
+                </div>
+                <button type="button" id="btnLimparHistorico" onclick="limparHistorico()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-2 rounded-lg transition self-start sm:self-auto">
+                    Limpar tudo
+                </button>
+            </div>
+
+            <!-- Totais Acumulados -->
+            <div id="painelAcumulado" class="hidden mt-4 space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase block">Total Vendido</span>
+                        <span id="acumVendas" class="text-base font-extrabold text-slate-800">R$ 0,00</span>
+                    </div>
+                    <div class="bg-rose-50/60 p-3 rounded-xl border border-rose-100">
+                        <span class="text-[11px] font-semibold text-rose-600 uppercase block">Total Custos</span>
+                        <span id="acumCustos" class="text-base font-extrabold text-rose-700">R$ 0,00</span>
+                    </div>
+                    <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
+                        <span class="text-[11px] font-semibold text-emerald-700 uppercase block">Lucro Total</span>
+                        <span id="acumLucro" class="text-base font-extrabold text-emerald-800">R$ 0,00</span>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                        <span class="text-[11px] font-semibold text-amber-800 uppercase block">Total Cofrinho</span>
+                        <span id="acumCofrinho" class="text-base font-extrabold text-amber-900">R$ 0,00</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-sky-50 p-3 rounded-xl border border-sky-200">
+                        <span class="text-[11px] font-semibold text-sky-800 uppercase block">Total Livre</span>
+                        <span id="acumRestante" class="text-base font-extrabold text-sky-900">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <!-- Lista de itens registrados -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                <th class="py-2.5 px-2">Venda</th>
+                                <th class="py-2.5 px-2">Valor</th>
+                                <th class="py-2.5 px-2">Custo</th>
+                                <th class="py-2.5 px-2">Lucro</th>
+                                <th class="py-2.5 px-2 text-amber-700">Cofrinho</th>
+                                <th class="py-2.5 px-2 text-sky-700">Livre</th>
+                                <th class="py-2.5 px-2 text-right">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaHistorico" class="divide-y divide-slate-100">
+                            <!-- Linhas inseridas via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Estado vazio -->
+            <div id="estadoVazioHistorico" class="py-8 text-center text-slate-400">
+                <p class="text-sm">Nenhuma venda registrada nesta sessão ainda.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Confirmação de edição do custo -->
+    <div id="modalCusto" class="hidden fixed inset-0 z-[60] bg-slate-950/60 p-4 flex items-center justify-center">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="rounded-xl bg-amber-100 p-2 text-amber-700"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+                <h3 class="font-bold text-slate-900">Editar custo do produto?</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-5">A alteração do custo modifica imediatamente o lucro, o cofrinho e o valor disponível. Deseja realmente liberar este campo?</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="fecharModalCusto()" class="flex-1 rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700">Cancelar</button>
+                <button type="button" onclick="confirmarEdicaoCusto()" class="flex-1 rounded-xl bg-amber-600 px-4 py-3 font-semibold text-white">Sim, editar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificação Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50">
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+        <span id="toastMsg" class="text-sm font-medium">Venda registrada com sucesso!</span>
+    </div>
+
+    <script>
+        // Inicializa os ícones Lucide
+        lucide.createIcons();
+
+        // Estado do histórico e da calculadora por inserção
+        let historicoVendas = JSON.parse(localStorage.getItem('vendas_sessao_v1')) || [];
+        let valoresCalculadora = [];
+        let custoEditavel = false;
+        let custoAnterior = '9.00';
+
+        // Tema persistente
+        function aplicarTema(escuro) {
+            document.body.classList.toggle('dark-mode', escuro);
+            const btn = document.getElementById('themeToggle');
+            btn.innerHTML = escuro
+                ? '<i data-lucide="sun" class="w-4 h-4"></i><span>Modo claro</span>'
+                : '<i data-lucide="moon" class="w-4 h-4"></i><span>Modo noturno</span>';
+            localStorage.setItem('tema_controle_vendas', escuro ? 'escuro' : 'claro');
+            if (window.lucide) lucide.createIcons();
+        }
+        function alternarTema() {
+            aplicarTema(!document.body.classList.contains('dark-mode'));
+        }
+
+        // Funções da nova Calculadora por Inserção
+        function adicionarValorCalculadora() {
+            const input = document.getElementById('valorInserir');
+            const valor = parseFloat(input.value);
+
+            if (isNaN(valor) || valor <= 0) {
+                mostrarToast('Digite um valor válido para adicionar.');
+                input.focus();
+                return;
+            }
+
+            valoresCalculadora.push(valor);
+            input.value = '';
+            input.focus();
+            atualizarInterfaceCalculadora();
+        }
+
+        function removerValorCalculadora(index) {
+            valoresCalculadora.splice(index, 1);
+            atualizarInterfaceCalculadora();
+        }
+
+        function limparCalculadora() {
+            valoresCalculadora = [];
+            atualizarInterfaceCalculadora();
+        }
+
+        function atualizarInterfaceCalculadora() {
+            const container = document.getElementById('listaValoresContainer');
+            const totalSpan = document.getElementById('somaTotalCalculadora');
+            const qtdBadge = document.getElementById('qtdItensCalculadora');
+            const btnImplantar = document.getElementById('btnImplantar');
+
+            const total = valoresCalculadora.reduce((acc, curr) => acc + curr, 0);
+            totalSpan.textContent = formatarMoeda(total);
+            qtdBadge.textContent = `${valoresCalculadora.length} ${valoresCalculadora.length === 1 ? 'item somado' : 'itens somados'}`;
+
+            if (valoresCalculadora.length > 0) {
+                container.classList.remove('hidden');
+                btnImplantar.disabled = false;
+                btnImplantar.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                let html = '';
+                valoresCalculadora.forEach((val, idx) => {
+                    html += `
+                        <div class="flex items-center justify-between bg-white px-2.5 py-1 rounded-lg border border-emerald-100">
+                            <span class="font-medium text-slate-700">Item ${idx + 1}: <strong class="text-emerald-800">${formatarMoeda(val)}</strong></span>
+                            <button type="button" onclick="removerValorCalculadora(${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded text-xs">&times;</button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } else {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                btnImplantar.disabled = true;
+                btnImplantar.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function implantarSoma() {
+            if (valoresCalculadora.length === 0) return;
+            const total = valoresCalculadora.reduce((acc, curr) => acc + curr, 0);
+
+            // Atualiza os campos principais de venda e quantidade
+            document.getElementById('valorVenda').value = total.toFixed(2);
+            document.getElementById('quantidade').value = valoresCalculadora.length;
+
+            calcular();
+            mostrarToast(`Total de ${formatarMoeda(total)} implantado com sucesso!`);
+            
+            // Limpa a calculadora após implantar
+            limparCalculadora();
+        }
+
+        // Proteção contra alteração acidental do custo
+        function autorizarEdicaoCusto() {
+            if (custoEditavel) return;
+            custoAnterior = document.getElementById('custoUnitario').value;
+            document.getElementById('modalCusto').classList.remove('hidden');
+            document.getElementById('modalCusto').classList.add('flex');
+            lucide.createIcons();
+        }
+        function fecharModalCusto() {
+            const modal = document.getElementById('modalCusto');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function confirmarEdicaoCusto() {
+            fecharModalCusto();
+            custoEditavel = true;
+            const campo = document.getElementById('custoUnitario');
+            campo.readOnly = false;
+            campo.classList.remove('field-locked');
+            campo.focus();
+            campo.select();
+            mostrarToast('Edição do custo liberada. Confirme o novo valor ao finalizar.');
+        }
+        function bloquearEdicaoCusto(event) {
+            if (!custoEditavel) {
+                event.preventDefault();
+                autorizarEdicaoCusto();
+            }
+        }
+        function finalizarEdicaoCusto() {
+            const campo = document.getElementById('custoUnitario');
+            if (!custoEditavel) return;
+            const novo = Math.max(0, parseFloat(campo.value) || 0);
+            campo.value = novo.toFixed(2);
+            custoEditavel = false;
+            campo.readOnly = true;
+            campo.classList.add('field-locked');
+            calcular();
+            mostrarToast('Custo atualizado e cálculos recalculados.');
+        }
+
+        // Formatador oficial de moeda Brasileira (R$)
+        const formatarMoeda = (valor) => {
+            return valor.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        };
+
+        // Aplica os botões de atalho rápido
+        function aplicarAtalho(qtd, valorTotal) {
+            document.getElementById('quantidade').value = qtd;
+            document.getElementById('valorVenda').value = valorTotal.toFixed(2);
+            calcular();
+        }
+
+        // Botões + e - de quantidade
+        function alterarQuantidade(delta) {
+            const inputQtd = document.getElementById('quantidade');
+            let atual = parseInt(inputQtd.value) || 1;
+            let novaQtd = Math.max(1, atual + delta);
+            
+            const valorAtual = parseFloat(document.getElementById('valorVenda').value) || 0;
+            const precoUnitarioAtual = atual > 0 ? (valorAtual / atual) : 22;
+            
+            inputQtd.value = novaQtd;
+            document.getElementById('valorVenda').value = (precoUnitarioAtual * novaQtd).toFixed(2);
+            calcular();
+        }
+
+        // Restaura valores originais
+        function resetarPadrao() {
+            document.getElementById('quantidade').value = 1;
+            document.getElementById('valorVenda').value = '22.00';
+            document.getElementById('custoUnitario').value = '9.00';
+            document.getElementById('porcentagemCofrinho').value = '25';
+            limparCalculadora();
+            calcular();
+            mostrarToast('Valores restaurados para o padrão.');
+        }
+
+        // Motor de Cálculo Principal
+        function calcular() {
+            const quantidade = parseInt(document.getElementById('quantidade').value) || 0;
+            const valorVenda = parseFloat(document.getElementById('valorVenda').value) || 0;
+            const custoUnitario = parseFloat(document.getElementById('custoUnitario').value) || 0;
+            const pctCofrinho = parseFloat(document.getElementById('porcentagemCofrinho').value) || 0;
+
+            const custoTotal = quantidade * custoUnitario;
+            const lucroLiquido = valorVenda - custoTotal;
+            const margemLucro = valorVenda > 0 ? (lucroLiquido / valorVenda) * 100 : 0;
+
+            // Alerta de Prejuízo
+            const alerta = document.getElementById('alertaPrejuizo');
+            if (valorVenda < custoTotal && valorVenda > 0) {
+                alerta.classList.remove('hidden');
+            } else {
+                alerta.classList.add('hidden');
+            }
+
+            // Cofrinho e Restante
+            const pctValido = Math.max(0, Math.min(100, pctCofrinho));
+            const valorCofrinho = lucroLiquido > 0 ? (lucroLiquido * (pctValido / 100)) : 0;
+            const valorRestante = lucroLiquido > 0 ? (lucroLiquido - valorCofrinho) : Math.min(0, lucroLiquido);
+
+            // Atualização do DOM (Resultados)
+            document.getElementById('resVenda').textContent = formatarMoeda(valorVenda);
+            document.getElementById('resCusto').textContent = formatarMoeda(custoTotal);
+            document.getElementById('resCustoDetalhe').textContent = `${quantidade} un. × ${formatarMoeda(custoUnitario)}`;
+            document.getElementById('resLucro').textContent = formatarMoeda(lucroLiquido);
+            
+            const cardLucro = document.getElementById('cardLucro');
+            if (lucroLiquido < 0) {
+                cardLucro.className = "bg-gradient-to-br from-rose-600 to-red-700 rounded-2xl p-5 sm:p-6 text-white shadow-md";
+            } else {
+                cardLucro.className = "bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 sm:p-6 text-white shadow-md";
+            }
+
+            document.getElementById('resMargem').textContent = `${Math.round(margemLucro)}% lucro`;
+            document.getElementById('resCofrinho').textContent = formatarMoeda(valorCofrinho);
+            document.getElementById('resRestante').textContent = formatarMoeda(valorRestante);
+
+            document.getElementById('labelPctCofrinho').textContent = pctValido;
+            document.getElementById('labelPctRestante').textContent = (100 - pctValido);
+
+            document.getElementById('textoCusto').textContent = formatarMoeda(custoTotal);
+            document.getElementById('textoCofrinho').textContent = formatarMoeda(valorCofrinho);
+            document.getElementById('textoRestante').textContent = formatarMoeda(valorRestante);
+
+            // Preço unitário informativo
+            const infoUnit = quantidade > 0 ? (valorVenda / quantidade) : 0;
+            document.getElementById('precoUnitarioInfo').textContent = `Saiu a ${formatarMoeda(infoUnit)} por unidade`;
+        }
+
+        // Registro de Venda na Sessão
+        function registrarVenda() {
+            const quantidade = parseInt(document.getElementById('quantidade').value) || 0;
+            const valorVenda = parseFloat(document.getElementById('valorVenda').value) || 0;
+            const custoUnitario = parseFloat(document.getElementById('custoUnitario').value) || 0;
+            const pctCofrinho = parseFloat(document.getElementById('porcentagemCofrinho').value) || 25;
+
+            const custoTotal = quantidade * custoUnitario;
+            const lucroLiquido = valorVenda - custoTotal;
+            const valorCofrinho = lucroLiquido > 0 ? (lucroLiquido * (pctCofrinho / 100)) : 0;
+            const valorRestante = lucroLiquido > 0 ? (lucroLiquido - valorCofrinho) : Math.min(0, lucroLiquido);
+
+            const novaVenda = {
+                id: Date.now(),
+                quantidade,
+                valorVenda,
+                custoTotal,
+                lucroLiquido,
+                valorCofrinho,
+                valorRestante
+            };
+
+            historicoVendas.unshift(novaVenda);
+            localStorage.setItem('vendas_sessao_v1', JSON.stringify(historicoVendas));
+            
+            atualizarHistorico();
+            mostrarToast('Venda registrada com sucesso!');
+        }
+
+        function excluirVenda(id) {
+            historicoVendas = historicoVendas.filter(v => v.id !== id);
+            localStorage.setItem('vendas_sessao_v1', JSON.stringify(historicoVendas));
+            atualizarHistorico();
+            mostrarToast('Registro removido.');
+        }
+
+        function limparHistorico() {
+            if (confirm('Deseja limpar todo o histórico de vendas desta sessão?')) {
+                historicoVendas = [];
+                localStorage.removeItem('vendas_sessao_v1');
+                atualizarHistorico();
+                mostrarToast('Histórico limpo.');
+            }
+        }
+
+        function atualizarHistorico() {
+            const painel = document.getElementById('painelAcumulado');
+            const vazio = document.getElementById('estadoVazioHistorico');
+            const btnLimpar = document.getElementById('btnLimparHistorico');
+            const tbody = document.getElementById('tabelaHistorico');
+
+            if (historicoVendas.length === 0) {
+                painel.classList.add('hidden');
+                vazio.classList.remove('hidden');
+                btnLimpar.classList.add('hidden');
+                return;
+            }
+
+            painel.classList.remove('hidden');
+            vazio.classList.add('hidden');
+            btnLimpar.classList.remove('hidden');
+
+            let somaV = 0, somaC = 0, somaL = 0, somaCofr = 0, somaRest = 0;
+            let html = '';
+
+            historicoVendas.forEach((v, idx) => {
+                somaV += v.valorVenda;
+                somaC += v.custoTotal;
+                somaL += v.lucroLiquido;
+                somaCofr += v.valorCofrinho;
+                somaRest += v.valorRestante;
+
+                const numVenda = historicoVendas.length - idx;
+                html += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-2.5 px-2 font-semibold text-slate-800">#${numVenda} (${v.quantidade} un.)</td>
+                        <td class="py-2.5 px-2 font-bold text-slate-900">${formatarMoeda(v.valorVenda)}</td>
+                        <td class="py-2.5 px-2 text-rose-600">${formatarMoeda(v.custoTotal)}</td>
+                        <td class="py-2.5 px-2 font-bold text-emerald-700">${formatarMoeda(v.lucroLiquido)}</td>
+                        <td class="py-2.5 px-2 text-amber-700">${formatarMoeda(v.valorCofrinho)}</td>
+                        <td class="py-2.5 px-2 text-sky-700">${formatarMoeda(v.valorRestante)}</td>
+                        <td class="py-2.5 px-2 text-right">
+                            <button type="button" onclick="excluirVenda(${v.id})" class="text-rose-500 hover:text-rose-700 p-1 text-xs font-semibold">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            document.getElementById('acumVendas').textContent = formatarMoeda(somaV);
+            document.getElementById('acumCustos').textContent = formatarMoeda(somaC);
+            document.getElementById('acumLucro').textContent = formatarMoeda(somaL);
+            document.getElementById('acumCofrinho').textContent = formatarMoeda(somaCofr);
+            document.getElementById('acumRestante').textContent = formatarMoeda(somaRest);
+        }
+
+        // Sistema de Notificações Toast
+        function mostrarToast(mensagem) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = mensagem;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // Inicializa estado ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            const temaSalvo = localStorage.getItem('tema_controle_vendas');
+            if (temaSalvo === 'escuro') aplicarTema(true);
+            calcular();
+            atualizarHistorico();
+        });
+    </script>
+</body>
+</html>
